@@ -36,5 +36,5 @@ launcher. No scripts are needed or written.
 Put your own `banner.png` (about 620x200) next to the program.
 
 ## Notes
-- Alyx needs a VR headset, and VR through umu outside Steam can be fiddly.
+- Alyx needs a VR headset, and VR through umu outside Steam can be fiddly, you can use the no vr mod optionally
 - The default launch options assume the usual game folder layout.
