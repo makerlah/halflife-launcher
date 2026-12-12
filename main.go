@@ -80,7 +80,7 @@ func main() {
 			applyBundled()
 		})
 	}
-	options := widget.NewButtonWithIcon("Options", theme.SettingsIcon(), openConfigure)
+	options := widget.NewButtonWithIcon("", theme.SettingsIcon(), openConfigure)
 	options.Importance = widget.LowImportance
 
 	// Banner: your own banner.png if present, otherwise plain text.
@@ -99,12 +99,11 @@ func main() {
 	frame := canvas.NewRectangle(color.NRGBA{0x2b, 0x2b, 0x2b, 0xff})
 	frame.SetMinSize(fyne.NewSize(310, 100))
 
-	status := widget.NewLabel("Ready")
+	status := widget.NewLabel("") // only used for messages
 	status.Alignment = fyne.TextAlignCenter
 	status.Truncation = fyne.TextTruncateEllipsis
 
 	list := container.NewVBox(
-		container.NewBorder(nil, nil, nil, options),
 		container.NewStack(frame, banner),
 	)
 	var episodes []*widget.Button
@@ -120,7 +119,7 @@ func main() {
 			}
 			game, ok := resolve(cfg, g.Key, g.Args)
 			if !ok {
-				status.SetText("Not set up: Options > Configure games")
+				status.SetText("Not set up: click the gear")
 				return
 			}
 			logPath := filepath.Join(cache, "halflife-launcher", g.Key+".log")
@@ -146,7 +145,7 @@ func main() {
 						status.SetText(msg)
 						return
 					}
-					status.SetText("Ready")
+					status.SetText("")
 				})
 			}()
 		})
@@ -155,7 +154,7 @@ func main() {
 			episodes = append(episodes, button)
 		}
 	}
-	list.Add(status)
+	list.Add(container.NewBorder(nil, nil, nil, options, status))
 
 	w.SetContent(container.NewPadded(list))
 	w.SetFixedSize(true)

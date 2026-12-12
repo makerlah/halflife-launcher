@@ -18,7 +18,7 @@ To skip the Wayland headers, build with `go build -tags x11`.
 The first build takes a few minutes.
 
 ## Set up the games
-Open **Options > Configure games**, pick a game, choose Windows or Linux, select
+Open the gear button (bottom right), pick a game, choose Windows or Linux, select
 the program and press Save. Settings are kept in `config.json` next to the
 launcher. No scripts are needed or written.
 
