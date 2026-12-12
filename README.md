@@ -1,0 +1,40 @@
+# Half-Life Launcher
+
+## Build
+Needs Go 1.22 or newer, gcc, and the OpenGL/X11 headers.
+To skip the Wayland headers, build with `go build -tags x11`.
+
+    # Debian / Ubuntu / Mint
+    sudo apt install golang gcc libgl1-mesa-dev xorg-dev libxkbcommon-dev libwayland-dev wayland-protocols
+    # Fedora
+    sudo dnf install golang gcc libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel libXi-devel mesa-libGL-devel libXxf86vm-devel libxkbcommon-devel wayland-devel wayland-protocols-devel
+    # Arch
+    sudo pacman -S go gcc libgl libx11 libxcursor libxrandr libxinerama libxi libxxf86vm libxkbcommon wayland wayland-protocols
+
+    go mod tidy      # downloads the Fyne GUI library
+    go build
+    ./halflife-launcher
+
+The first build takes a few minutes.
+
+## Set up the games
+Open **Options > Configure games**, pick a game, choose Windows or Linux, select
+the program and press Save. Settings are kept in `config.json` next to the
+launcher. No scripts are needed or written.
+
+- Tick the bundled box if Half-Life 2 and both episodes are one install. The
+  episodes are grayed out in Configure and hidden on the main screen. Start
+  them from Half-Life 2's menu.
+- Windows games can be an `.exe` or a `.bat`/`.cmd` file. With a batch file,
+  check that the launch options field holds only what the batch file expects.
+- Windows games need `umu-launcher` installed.
+- A blank Wine prefix means a `prefix` folder next to the launcher, shared by
+  all games that leave it blank.
+- Logs are in `~/.cache/halflife-launcher/`.
+
+## Optional banner
+Put your own `banner.png` (about 620x200) next to the program.
+
+## Notes
+- Alyx needs a VR headset, and VR through umu outside Steam can be fiddly.
+- The default launch options assume the usual game folder layout.
