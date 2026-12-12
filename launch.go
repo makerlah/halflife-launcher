@@ -3,6 +3,7 @@ package main
 
 import (
 	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -82,9 +83,11 @@ func (c GameConfig) command(base, gameID string) (*exec.Cmd, error) {
 		switch {
 		case err != nil:
 			return nil, err
-		case info.Mode()&0o111 != 0:
+		case info.Mode()&0o111 != 0 && runsDirectly(c.Program):
 			cmd = exec.Command(c.Program, args...)
-		case strings.HasSuffix(c.Program, ".sh"):
+		case info.Mode()&0o111 != 0 || strings.HasSuffix(c.Program, ".sh"):
+			// A script without a "#!" line: a terminal runs these, but the
+			// kernel refuses to, so hand it to bash.
 			cmd = exec.Command("bash", append([]string{c.Program}, args...)...)
 		default:
 			return nil, errors.New("not executable, run chmod +x on it")
@@ -92,6 +95,19 @@ func (c GameConfig) command(base, gameID string) (*exec.Cmd, error) {
 	}
 	cmd.Dir = filepath.Dir(c.Program)
 	return cmd, nil
+}
+
+// runsDirectly reports whether Linux can start the file by itself.
+func runsDirectly(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return true // e.g. execute-only; let the kernel decide
+	}
+	defer f.Close()
+	head := make([]byte, 4)
+	n, _ := io.ReadFull(f, head)
+	h := string(head[:n])
+	return h == "\x7fELF" || strings.HasPrefix(h, "#!")
 }
 
 func lastLine(path string) string {
