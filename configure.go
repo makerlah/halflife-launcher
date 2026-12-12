@@ -66,11 +66,15 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 					return
 				}
 				defer f.Close()
-				program.SetText(f.URI().Path())
+				path := f.URI().Path()
+				program.SetText(path)
+				// Set the type to match the file that was picked.
+				if isBatch(path) || strings.EqualFold(filepath.Ext(path), ".exe") {
+					kind.SetSelected(typeWindows)
+				} else {
+					kind.SetSelected(typeLinux)
+				}
 			}, w)
-			if kind.Selected == typeWindows {
-				d.SetFilter(storage.NewExtensionFileFilter([]string{".exe", ".bat", ".cmd"}))
-			}
 			dir := expandHome("~")
 			if program.Text != "" {
 				dir = filepath.Dir(expandHome(program.Text))
