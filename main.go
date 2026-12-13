@@ -6,11 +6,13 @@ import (
 	"image/color"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
@@ -30,24 +32,66 @@ var games = []struct{ Title, Key, Args, ID string }{
 //go:embed "half life banner.png"
 var defaultBanner []byte
 
+// Colours and shapes taken from the banner.
+var (
+	bannerBlack = color.NRGBA{0x00, 0x01, 0x05, 0xff}
+	orange      = color.NRGBA{0xf5, 0x7a, 0x28, 0xff}
+	silver      = color.NRGBA{0xc8, 0xca, 0xd0, 0xff}
+	steel       = color.NRGBA{0x14, 0x15, 0x1b, 0xff}
+	edge        = color.NRGBA{0x2c, 0x2e, 0x38, 0xff}
+)
+
 type darkTheme struct{ fyne.Theme }
 
 func (t darkTheme) Color(n fyne.ThemeColorName, _ fyne.ThemeVariant) color.Color {
 	switch n {
 	case theme.ColorNameBackground:
-		return color.NRGBA{0x38, 0x38, 0x38, 0xff}
-	case theme.ColorNameButton:
-		return color.NRGBA{0x24, 0x24, 0x24, 0xff}
+		return bannerBlack
+	case theme.ColorNameButton, theme.ColorNameInputBackground,
+		theme.ColorNameMenuBackground, theme.ColorNameOverlayBackground:
+		return steel
+	case theme.ColorNameInputBorder, theme.ColorNameSeparator:
+		return edge
 	case theme.ColorNameForeground:
-		return color.NRGBA{0xb4, 0xb4, 0xb4, 0xff}
+		return silver
 	case theme.ColorNamePrimary:
-		return color.NRGBA{0xf5, 0x8a, 0x1f, 0xff}
+		return orange
 	case theme.ColorNameHover:
-		return color.NRGBA{0xf5, 0x8a, 0x1f, 0x40}
-	case theme.ColorNameFocus:
-		return color.NRGBA{0xf5, 0x8a, 0x1f, 0x60}
+		return color.NRGBA{0xf5, 0x7a, 0x28, 0x45}
+	case theme.ColorNamePressed, theme.ColorNameFocus:
+		return color.NRGBA{0xf5, 0x7a, 0x28, 0x70}
 	}
 	return t.Theme.Color(n, theme.VariantDark)
+}
+
+func (t darkTheme) Size(n fyne.ThemeSizeName) float32 {
+	switch n {
+	case theme.SizeNameInputRadius:
+		return 2 // square corners, like the logo
+	case theme.SizeNameInnerPadding:
+		return 10
+	case theme.SizeNameText:
+		return 15
+	}
+	return t.Theme.Size(n)
+}
+
+// Headings shown above the game with this key.
+var sections = map[string]string{
+	"hl1":  "HALF-LIFE",
+	"hl2":  "HALF-LIFE 2",
+	"alyx": "VIRTUAL REALITY",
+}
+
+// heading is a small orange title followed by a thin line.
+func heading(title string) fyne.CanvasObject {
+	text := canvas.NewText(title, orange)
+	text.TextSize = 12
+	text.TextStyle = fyne.TextStyle{Bold: true}
+	line := canvas.NewRectangle(edge)
+	line.SetMinSize(fyne.NewSize(0, 1))
+	return container.NewBorder(nil, nil, text, nil,
+		container.NewVBox(layout.NewSpacer(), line, layout.NewSpacer()))
 }
 
 // baseDir is the folder the launcher is in.
@@ -94,20 +138,21 @@ func main() {
 		banner = canvas.NewImageFromFile(bannerPath)
 	}
 	banner.FillMode = canvas.ImageFillContain
-	banner.SetMinSize(fyne.NewSize(310, 44)) // the built-in banner's shape
+	banner.SetMinSize(fyne.NewSize(480, 66)) // full width, in the banner's shape
 
 	status := widget.NewLabel("") // only used for messages
 	status.Alignment = fyne.TextAlignCenter
 	status.Truncation = fyne.TextTruncateEllipsis
 
-	list := container.NewVBox(
-		banner,
-	)
+	list := container.NewVBox()
 	var episodes []*widget.Button
 	for _, g := range games {
 		g := g
+		if title, ok := sections[g.Key]; ok {
+			list.Add(heading(title))
+		}
 		var button *widget.Button
-		button = widget.NewButton(g.Title, func() {
+		button = widget.NewButton(strings.ToUpper(g.Title), func() {
 			// Read fresh each time, so saved changes apply at once.
 			cfg, err := loadConfig(filepath.Join(base, "config.json"))
 			if err != nil {
@@ -146,14 +191,24 @@ func main() {
 				})
 			}()
 		})
+		button.Alignment = widget.ButtonAlignLeading
 		list.Add(button)
 		if isEpisode(g.Key) {
 			episodes = append(episodes, button)
 		}
 	}
-	list.Add(container.NewBorder(nil, nil, nil, options, status))
 
-	w.SetContent(container.NewPadded(list))
+	// The banner runs edge to edge; everything else is inset.
+	rule := canvas.NewRectangle(orange)
+	rule.SetMinSize(fyne.NewSize(0, 2))
+	footer := container.NewBorder(nil, nil, nil, options, status)
+	menu := container.New(layout.NewCustomPaddedLayout(8, 8, 16, 16),
+		container.NewVBox(list, footer))
+	top := container.New(layout.NewCustomPaddedLayout(12, 0, 0, 0),
+		container.NewVBox(banner, rule))
+
+	w.SetPadded(false)
+	w.SetContent(container.NewVBox(top, menu))
 	w.SetFixedSize(true)
 
 	// A bundled install has one Half-Life 2 button, so hide the episodes.
@@ -169,7 +224,7 @@ func main() {
 				button.Show()
 			}
 		}
-		w.Resize(fyne.NewSize(338, 0)) // fit the window to the buttons
+		w.Resize(fyne.NewSize(480, 0)) // fit the window to the buttons
 	}
 	applyBundled()
 	w.ShowAndRun()
