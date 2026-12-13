@@ -140,7 +140,7 @@ func main() {
 	status.Truncation = fyne.TextTruncateEllipsis
 
 	list := container.NewVBox()
-	var episodes []*widget.Button
+	addOns := map[*widget.Button]string{} // button: game it can be bundled with
 	var hl3 []fyne.CanvasObject // its heading and button
 	for _, g := range games {
 		g := g
@@ -193,8 +193,8 @@ func main() {
 		})
 		button.Alignment = widget.ButtonAlignLeading
 		list.Add(button)
-		if isEpisode(g.Key) {
-			episodes = append(episodes, button)
+		if main := bundleOf(g.Key); main != "" {
+			addOns[button] = main
 		}
 		if g.Key == "hl3" {
 			hl3 = append(hl3, button)
@@ -212,15 +212,15 @@ func main() {
 	w.SetContent(container.NewVBox(top, menu))
 	w.SetFixedSize(true)
 
-	// A bundled install has one Half-Life 2 button, so hide the episodes.
+	// A bundled install has one button, so hide its expansions or episodes.
 	// Half-Life 3 only shows once it is ticked as released.
 	applySettings = func() {
 		cfg, err := loadConfig(filepath.Join(data, "config.json"))
 		if err != nil {
 			status.SetText("Bad config.json: " + err.Error())
 		}
-		for _, button := range episodes {
-			if cfg["hl2"].Bundled {
+		for button, main := range addOns {
+			if cfg[main].Bundled {
 				button.Hide()
 			} else {
 				button.Show()
