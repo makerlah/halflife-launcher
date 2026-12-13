@@ -42,5 +42,5 @@ Put your own `banner.png` (about 620x200) next to the program.
 ## License
 Copyright (C) 2026 makerlah
 
-Licensed under the GNU Affero General Public License v3.0 only. See [LICENSE](LICENSE).
+Licensed under the GNU Affero General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE).
 The license covers the launcher code. Half-Life names, logos and artwork belong to Valve.
