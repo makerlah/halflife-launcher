@@ -26,6 +26,8 @@ Open the gear button (bottom right), pick a game, choose Windows or Linux, selec
 the program and press Save. No scripts are needed or written. A game that has no
 settings yet shows "Not set up" when clicked.
 
+- If Half-Life, Opposing Force and Blue Shift are one install, tick their
+  bundled box and set up only Half-Life. All three buttons stay.
 - Tick the bundled box if Half-Life 2 and both episodes are one install. The
   episode buttons are then hidden. Start them from Half-Life 2's menu.
 - Windows games can be an `.exe` or a `.bat`/`.cmd` file and need

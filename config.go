@@ -16,7 +16,7 @@ type GameConfig struct {
 	Program  string `json:"program"` // .exe, .bat, .cmd or Linux executable
 	Prefix   string `json:"prefix"`  // Wine prefix; empty = <launcher folder>/prefix
 	Args     string `json:"args"`
-	Bundled  bool   `json:"bundled,omitempty"`  // on "hl2": the episodes share its program
+	Bundled  bool   `json:"bundled,omitempty"`  // on "hl1" or "hl2": its add-ons share the program
 	Released bool   `json:"released,omitempty"` // on "hl3": show it in the menu
 }
 
@@ -80,19 +80,31 @@ func (c *GameConfig) check() error {
 
 func isEpisode(key string) bool { return key == "ep1" || key == "ep2" }
 
-// resolve returns the settings to launch a game with. In a bundled install the
-// episodes use Half-Life 2's program and prefix, with their own launch options.
+// bundleOf names the game whose program this one shares in a bundled install,
+// or "" if it never shares one.
+func bundleOf(key string) string {
+	switch key {
+	case "opfor", "blueshift":
+		return "hl1"
+	case "ep1", "ep2":
+		return "hl2"
+	}
+	return ""
+}
+
+// resolve returns the settings to launch a game with. In a bundled install it
+// uses the main game's program and prefix, with its own launch options.
 func resolve(cfg map[string]GameConfig, key, defaultArgs string) (GameConfig, bool) {
 	own, ok := cfg[key]
-	hl2, hasHL2 := cfg["hl2"]
-	if !isEpisode(key) || !hasHL2 || !hl2.Bundled {
+	main, hasMain := cfg[bundleOf(key)]
+	if !hasMain || !main.Bundled {
 		return own, ok
 	}
 	if ok {
 		defaultArgs = own.Args
 	}
-	hl2.Args = defaultArgs
-	return hl2, true
+	main.Args = defaultArgs
+	return main, true
 }
 
 func isBatch(path string) bool {

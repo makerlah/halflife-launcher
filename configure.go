@@ -28,10 +28,17 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 	var pages []fyne.CanvasObject
 	var savers []func() error
 
+	bundle1 := widget.NewCheck("Are Half-Life, Opposing Force and Blue Shift bundled together?", nil)
+	bundle1.SetChecked(cfg["hl1"].Bundled)
 	bundle := widget.NewCheck("Are Half-Life 2, Episode One and Episode Two bundled together?", nil)
 	bundle.SetChecked(cfg["hl2"].Bundled)
 	released := widget.NewCheck("Half-Life 3 has been released", nil)
 	released.SetChecked(cfg["hl3"].Released)
+
+	// isShared reports whether a game uses another game's program.
+	isShared := func(key string) bool {
+		return bundleOf(key) == "hl1" && bundle1.Checked || bundleOf(key) == "hl2" && bundle.Checked
+	}
 
 	for _, g := range games {
 		g := g
@@ -107,7 +114,7 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 				pickPrefix.Disable()
 			}
 		}
-		shared := func() bool { return isEpisode(g.Key) && bundle.Checked }
+		shared := func() bool { return isShared(g.Key) }
 		kind.OnChanged = func(string) { refresh() }
 		if old.Windows {
 			kind.SetSelected(typeWindows)
@@ -130,12 +137,12 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 				Program:  program.Text,
 				Prefix:   prefix.Text,
 				Args:     args.Text,
-				Bundled:  g.Key == "hl2" && bundle.Checked,
+				Bundled:  g.Key == "hl1" && bundle1.Checked || g.Key == "hl2" && bundle.Checked,
 				Released: g.Key == "hl3" && released.Checked,
 			}
 			// Leave untouched games alone.
 			if strings.TrimSpace(now.Program) == "" && !configured && !now.Bundled && !now.Released {
-				// A bundled episode may still have its own launch options.
+				// A bundled add-on may still have its own launch options.
 				if !shared() || now.Args == g.Args {
 					return nil
 				}
@@ -180,7 +187,7 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 		for i, title := range titles {
 			i := i
 			item := fyne.NewMenuItem(title, func() { show(i) })
-			item.Disabled = bundle.Checked && isEpisode(games[i].Key) ||
+			item.Disabled = isShared(games[i].Key) ||
 				!released.Checked && games[i].Key == "hl3"
 			items = append(items, item)
 		}
@@ -204,6 +211,11 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 			show(hl2)
 		}
 	}
+	bundle1.OnChanged = func(on bool) {
+		if on && bundleOf(games[current].Key) == "hl1" {
+			show(0) // Half-Life
+		}
+	}
 
 	released.OnChanged = func(on bool) {
 		if !on && games[current].Key == "hl3" {
@@ -223,7 +235,7 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 	save.Importance = widget.HighImportance
 
 	w.SetContent(container.NewPadded(container.NewBorder(
-		container.NewVBox(bundle, released, picker), container.NewBorder(nil, nil, nil, save), nil, nil, stack)))
+		container.NewVBox(bundle1, bundle, released, picker), container.NewBorder(nil, nil, nil, save), nil, nil, stack)))
 	w.Resize(fyne.NewSize(720, 500))
 	w.Show()
 	if loadErr != nil {
