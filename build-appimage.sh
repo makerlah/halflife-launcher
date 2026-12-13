@@ -1,8 +1,10 @@
 #!/bin/sh
 # Builds halflife-launcher-x86_64.AppImage in this folder.
+# For a release, give its tag: ./build-appimage.sh v1.1.0
 # Needs Go, gcc, the X11/OpenGL headers, wget and an internet connection.
 set -e
 cd "$(dirname "$0")"
+version=${1:-dev}
 
 tool=build/appimagetool
 appdir=build/AppDir
@@ -11,7 +13,7 @@ rm -rf "$appdir"
 mkdir -p "$appdir/usr/bin"
 
 echo "Compiling..."
-go build -tags x11 -o "$appdir/usr/bin/halflife-launcher" .
+go build -tags x11 -ldflags "-X main.version=$version" -o "$appdir/usr/bin/halflife-launcher" .
 
 cp packaging/halflife-launcher.desktop packaging/halflife-launcher.png "$appdir/"
 ln -s usr/bin/halflife-launcher "$appdir/AppRun"

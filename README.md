@@ -25,6 +25,15 @@ It is built on Debian 13, so it may not run on older distros. Build from source
 if it does not start. Windows games also need
 [umu-launcher](#installing-umu-launcher).
 
+## Updates
+From v1.1.0 the AppImage checks GitHub when it starts. If there is a newer
+release, an Update button appears. Click it, then restart the launcher.
+
+To publish a release, build it with its tag so it knows its own version:
+
+    ./build-appimage.sh v1.1.0
+    gh release create v1.1.0 halflife-launcher-x86_64.AppImage --target main --title v1.1.0 --generate-notes
+
 ## Installing umu-launcher
 Only needed for Windows versions of the games. It is not included in the
 launcher. Check whether you already have it with `umu-run --help`.
