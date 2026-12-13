@@ -9,6 +9,10 @@ A small launcher for the Half-Life games on Linux: one button per game.
 
 The launcher does not include any games.
 
+![Main launcher screen](Main%20Launcher%20Screen.png)
+
+![Settings screen](Settings%20Screen.png)
+
 ## Download
 Get `halflife-launcher-x86_64.AppImage` from the
 [latest release](https://github.com/makerlah/halflife-launcher/releases/latest),
