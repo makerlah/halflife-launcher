@@ -21,7 +21,7 @@ const (
 
 func showConfigure(a fyne.App, base string) fyne.Window {
 	w := a.NewWindow("Configure games")
-	cfgPath := filepath.Join(base, "config.json")
+	cfgPath := filepath.Join(dataDir(), "config.json")
 	cfg, loadErr := loadConfig(cfgPath)
 
 	var titles []string
