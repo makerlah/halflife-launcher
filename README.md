@@ -1,8 +1,56 @@
 # Half-Life Launcher
 
+A small launcher for the Half-Life games on Linux: one button per game.
+
+- Half-Life, Opposing Force and Blue Shift
+- Half-Life 2, Episode One and Episode Two
+- Half-Life: Alyx
+- Half-Life 3, once you tick that it has been released
+
+The launcher does not include any games.
+
+## Download
+Get `halflife-launcher-x86_64.AppImage` from the
+[latest release](https://github.com/makerlah/halflife-launcher/releases/latest),
+then:
+
+    chmod +x halflife-launcher-x86_64.AppImage
+    ./halflife-launcher-x86_64.AppImage
+
+It is built on Debian 13, so it may not run on older distros. Build from source
+if it does not start. Windows games also need `umu-launcher`, which is not
+included.
+
+## Set up the games
+Open the gear button (bottom right), pick a game, choose Windows or Linux, select
+the program and press Save. No scripts are needed or written. A game that has no
+settings yet shows "Not set up" when clicked.
+
+- Tick the bundled box if Half-Life 2 and both episodes are one install. The
+  episode buttons are then hidden. Start them from Half-Life 2's menu.
+- Windows games can be an `.exe` or a `.bat`/`.cmd` file and need
+  `umu-launcher`. With a batch file, check that the launch options field holds
+  only what the batch file expects.
+- A blank Wine prefix means one shared default prefix (see below).
+- Tick "Half-Life 3 has been released" and save to add it to the menu.
+
+## Where files are kept
+
+| | AppImage | Built from source |
+|---|---|---|
+| `config.json`, your `banner.png` | `~/.config/halflife-launcher/` | next to the program |
+| Default Wine prefix | `~/.local/share/halflife-launcher/prefix/` | `prefix/` next to the program |
+| Logs | `~/.cache/halflife-launcher/` | `~/.cache/halflife-launcher/` |
+
+On start, the AppImage copies a `config.json` or `banner.png` found next to it
+into its config folder, unless one is already there.
+
+## Banner
+The banner is built into the program. To use your own, add a `banner.png`
+(about 2280x318) in the folder shown above.
+
 ## Building from source
-Needs Go 1.22 or newer, gcc, and the OpenGL/X11 headers.
-To skip the Wayland headers, build with `go build -tags x11`.
+Needs Go (the version in `go.mod` or newer), gcc, and the OpenGL/X11 headers.
 
     # Debian / Ubuntu / Mint
     sudo apt install golang gcc libgl1-mesa-dev xorg-dev libxkbcommon-dev libwayland-dev wayland-protocols
@@ -11,40 +59,17 @@ To skip the Wayland headers, build with `go build -tags x11`.
     # Arch
     sudo pacman -S go gcc libgl libx11 libxcursor libxrandr libxinerama libxi libxxf86vm libxkbcommon wayland wayland-protocols
 
-    go mod tidy      # downloads the Fyne GUI library
-    go build
+    go build -tags x11
     ./halflife-launcher
 
-The first build takes a few minutes.
+The first build takes a few minutes. Drop `-tags x11` for a native Wayland build.
 
-## AppImage
-Run `./build-appimage.sh` to make `halflife-launcher-x86_64.AppImage`.
-The AppImage keeps `config.json` and your optional `banner.png` in
-`~/.config/halflife-launcher/`, and the default Wine prefix in
-`~/.local/share/halflife-launcher/`. `umu-launcher` is not included.
-
-## Set up the games
-Open the gear button (bottom right), pick a game, choose Windows or Linux, select
-the program and press Save. Settings are kept in `config.json` next to the
-launcher. No scripts are needed or written.
-
-- Tick the bundled box if Half-Life 2 and both episodes are one install. The
-  episodes are grayed out in Configure and hidden on the main screen. Start
-  them from Half-Life 2's menu.
-- Windows games can be an `.exe` or a `.bat`/`.cmd` file. With a batch file,
-  check that the launch options field holds only what the batch file expects.
-- Windows games need `umu-launcher` installed.
-- A blank Wine prefix means a `prefix` folder next to the launcher, shared by
-  all games that leave it blank.
-- Logs are in `~/.cache/halflife-launcher/`.
-- Tick "Half-Life 3 has been released" to add it to the menu.
-
-## Banner
-The banner is built into the program. To use your own, put a `banner.png`
-(about 2280x314) next to it.
+To make the AppImage, run `./build-appimage.sh`. It also needs `wget`, and
+downloads `appimagetool` the first time.
 
 ## Notes
-- Alyx needs a VR headset, and VR through umu outside Steam can be fiddly, you can use the no vr mod optionally
+- Alyx needs a VR headset. VR through umu outside Steam can be fiddly; you can
+  use the no-VR mod instead.
 - The default launch options assume the usual game folder layout.
 
 ## License
