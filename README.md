@@ -5,7 +5,7 @@ A small launcher for the Half-Life games on Linux: one button per game.
 - Half-Life, Opposing Force and Blue Shift
 - Half-Life 2, Episode One and Episode Two
 - Half-Life: Alyx
-- Half-Life 3, once you tick that it has been released
+- Half-Life 3, tick that once it has been released, and it will be added to the menu
 
 The launcher does not include any games.
 
