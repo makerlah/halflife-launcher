@@ -18,8 +18,34 @@ then:
     ./halflife-launcher-x86_64.AppImage
 
 It is built on Debian 13, so it may not run on older distros. Build from source
-if it does not start. Windows games also need `umu-launcher`, which is not
-included.
+if it does not start. Windows games also need
+[umu-launcher](#installing-umu-launcher).
+
+## Installing umu-launcher
+Only needed for Windows versions of the games. It is not included in the
+launcher. Check whether you already have it with `umu-run --help`.
+
+**Arch Linux** (enable the `multilib` repository first):
+
+    sudo pacman -S umu-launcher
+
+**Nobara:**
+
+    sudo dnf install umu-launcher
+
+**NixOS:** add `pkgs.umu-launcher` to your configuration.
+
+**Debian, Ubuntu, Mint, Fedora, openSUSE and others:** install the official
+single-file version. It needs `python3`.
+
+    wget https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
+    tar -xf umu-launcher-1.4.4-zipapp.tar
+    sudo install -Dm755 umu/umu-run /usr/local/bin/umu-run
+
+This version does not update itself. Check the
+[umu-launcher releases](https://github.com/Open-Wine-Components/umu-launcher/releases)
+for newer ones. The first game start downloads Proton, so it needs internet and
+takes a while.
 
 ## Set up the games
 Open the gear button (bottom right), pick a game, choose Windows or Linux, select
