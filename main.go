@@ -96,23 +96,43 @@ func heading(title string) fyne.CanvasObject {
 		container.NewVBox(layout.NewSpacer(), line, layout.NewSpacer()))
 }
 
-// baseDir is the folder the launcher is in. An AppImage runs from a read-only
-// mount, so there it is the folder holding the .AppImage file.
+// appImage is the path of the .AppImage file being run, or "" otherwise.
+// APPDIR is checked too, in case APPIMAGE was inherited from another app.
+func appImage() string {
+	exe, err := os.Executable()
+	image, appDir := os.Getenv("APPIMAGE"), os.Getenv("APPDIR")
+	if err != nil || image == "" || appDir == "" || !strings.HasPrefix(exe, appDir) {
+		return ""
+	}
+	return image
+}
+
+// baseDir is the folder the launcher is in. The default Wine prefix goes here.
 func baseDir() string {
+	if image := appImage(); image != "" {
+		return filepath.Dir(image)
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		return "."
 	}
-	// APPDIR is checked too, in case APPIMAGE was inherited from another app.
-	image, appDir := os.Getenv("APPIMAGE"), os.Getenv("APPDIR")
-	if image != "" && appDir != "" && strings.HasPrefix(exe, appDir) {
-		return filepath.Dir(image)
-	}
 	return filepath.Dir(exe)
+}
+
+// dataDir holds config.json and banner.png. The AppImage keeps them in the
+// user's config folder (~/.config), so only the prefix sits beside it.
+func dataDir() string {
+	if appImage() != "" {
+		if dir, err := os.UserConfigDir(); err == nil {
+			return filepath.Join(dir, "halflife-launcher")
+		}
+	}
+	return baseDir()
 }
 
 func main() {
 	base := baseDir()
+	data := dataDir()
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		cache = os.TempDir()
@@ -141,7 +161,7 @@ func main() {
 
 	// Banner: your own banner.png if present, otherwise the built-in one.
 	banner := canvas.NewImageFromResource(fyne.NewStaticResource("banner.png", defaultBanner))
-	bannerPath := filepath.Join(base, "banner.png")
+	bannerPath := filepath.Join(data, "banner.png")
 	if _, err := os.Stat(bannerPath); err == nil {
 		banner = canvas.NewImageFromFile(bannerPath)
 	}
@@ -167,7 +187,7 @@ func main() {
 		var button *widget.Button
 		button = widget.NewButton(strings.ToUpper(g.Title), func() {
 			// Read fresh each time, so saved changes apply at once.
-			cfg, err := loadConfig(filepath.Join(base, "config.json"))
+			cfg, err := loadConfig(filepath.Join(data, "config.json"))
 			if err != nil {
 				status.SetText("Bad config.json: " + err.Error())
 				return
@@ -228,7 +248,7 @@ func main() {
 	// A bundled install has one Half-Life 2 button, so hide the episodes.
 	// Half-Life 3 only shows once it is ticked as released.
 	applySettings = func() {
-		cfg, err := loadConfig(filepath.Join(base, "config.json"))
+		cfg, err := loadConfig(filepath.Join(data, "config.json"))
 		if err != nil {
 			status.SetText("Bad config.json: " + err.Error())
 		}
