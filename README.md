@@ -32,8 +32,9 @@ launcher. No scripts are needed or written.
   all games that leave it blank.
 - Logs are in `~/.cache/halflife-launcher/`.
 
-## Optional banner
-Put your own `banner.png` (about 620x200) next to the program.
+## Banner
+The banner is built into the program. To use your own, put a `banner.png`
+(about 2280x314) next to it.
 
 ## Notes
 - Alyx needs a VR headset, and VR through umu outside Steam can be fiddly, you can use the no vr mod optionally

@@ -2,6 +2,7 @@
 package main
 
 import (
+	_ "embed"
 	"image/color"
 	"os"
 	"path/filepath"
@@ -25,6 +26,9 @@ var games = []struct{ Title, Key, Args, ID string }{
 	{"Half-Life 2: Episode Two", "ep2", "-game ep2", "umu-420"},
 	{"Half-Life: Alyx", "alyx", "", "umu-546560"},
 }
+
+//go:embed "half life banner.png"
+var defaultBanner []byte
 
 type darkTheme struct{ fyne.Theme }
 
@@ -83,28 +87,21 @@ func main() {
 	options := widget.NewButtonWithIcon("", theme.SettingsIcon(), openConfigure)
 	options.Importance = widget.LowImportance
 
-	// Banner: your own banner.png if present, otherwise plain text.
-	var banner fyne.CanvasObject
+	// Banner: your own banner.png if present, otherwise the built-in one.
+	banner := canvas.NewImageFromResource(fyne.NewStaticResource("banner.png", defaultBanner))
 	bannerPath := filepath.Join(base, "banner.png")
 	if _, err := os.Stat(bannerPath); err == nil {
-		img := canvas.NewImageFromFile(bannerPath)
-		img.FillMode = canvas.ImageFillContain
-		banner = img
-	} else {
-		title := canvas.NewText("HALF-LIFE", color.White)
-		title.TextSize = 36
-		title.TextStyle = fyne.TextStyle{Bold: true}
-		banner = container.NewCenter(title)
+		banner = canvas.NewImageFromFile(bannerPath)
 	}
-	frame := canvas.NewRectangle(color.NRGBA{0x2b, 0x2b, 0x2b, 0xff})
-	frame.SetMinSize(fyne.NewSize(310, 100))
+	banner.FillMode = canvas.ImageFillContain
+	banner.SetMinSize(fyne.NewSize(310, 44)) // the built-in banner's shape
 
 	status := widget.NewLabel("") // only used for messages
 	status.Alignment = fyne.TextAlignCenter
 	status.Truncation = fyne.TextTruncateEllipsis
 
 	list := container.NewVBox(
-		container.NewStack(frame, banner),
+		banner,
 	)
 	var episodes []*widget.Button
 	for _, g := range games {
