@@ -38,3 +38,9 @@ Put your own `banner.png` (about 620x200) next to the program.
 ## Notes
 - Alyx needs a VR headset, and VR through umu outside Steam can be fiddly, you can use the no vr mod optionally
 - The default launch options assume the usual game folder layout.
+
+## License
+Copyright (C) 2026 makerlah
+
+Licensed under the GNU Affero General Public License v3.0 only. See [LICENSE](LICENSE).
+The license covers the launcher code. Half-Life names, logos and artwork belong to Valve.
