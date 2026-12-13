@@ -31,6 +31,7 @@ launcher. No scripts are needed or written.
 - A blank Wine prefix means a `prefix` folder next to the launcher, shared by
   all games that leave it blank.
 - Logs are in `~/.cache/halflife-launcher/`.
+- Tick "Half-Life 3 has been released" to add it to the menu.
 
 ## Banner
 The banner is built into the program. To use your own, put a `banner.png`
