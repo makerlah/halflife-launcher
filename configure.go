@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/storage"
@@ -234,8 +235,12 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 	})
 	save.Importance = widget.HighImportance
 
+	// The version sits small and quiet in the bottom left corner.
+	number := canvas.NewText("Version "+version, theme.Color(theme.ColorNameDisabled))
+	number.TextSize = 11
+
 	w.SetContent(container.NewPadded(container.NewBorder(
-		container.NewVBox(bundle1, bundle, released, picker), container.NewBorder(nil, nil, nil, save), nil, nil, stack)))
+		container.NewVBox(bundle1, bundle, released, picker), container.NewBorder(nil, nil, container.NewCenter(number), save), nil, nil, stack)))
 	w.Resize(fyne.NewSize(720, 500))
 	w.Show()
 	if loadErr != nil {
