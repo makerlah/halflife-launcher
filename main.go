@@ -80,7 +80,7 @@ func (t darkTheme) Size(n fyne.ThemeSizeName) float32 {
 var sections = map[string]string{
 	"hl1":  "HALF-LIFE",
 	"hl2":  "HALF-LIFE 2",
-	"alyx": "VIRTUAL REALITY",
+	"alyx": "HALF-LIFE: ALYX",
 }
 
 // heading is a small orange title followed by a thin line.
