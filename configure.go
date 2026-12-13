@@ -30,6 +30,8 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 
 	bundle := widget.NewCheck("Are Half-Life 2, Episode One and Episode Two bundled together?", nil)
 	bundle.SetChecked(cfg["hl2"].Bundled)
+	released := widget.NewCheck("Half-Life 3 has been released", nil)
+	released.SetChecked(cfg["hl3"].Released)
 
 	for _, g := range games {
 		g := g
@@ -124,14 +126,15 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 
 		savers = append(savers, func() error {
 			now := GameConfig{
-				Windows: kind.Selected == typeWindows,
-				Program: program.Text,
-				Prefix:  prefix.Text,
-				Args:    args.Text,
-				Bundled: g.Key == "hl2" && bundle.Checked,
+				Windows:  kind.Selected == typeWindows,
+				Program:  program.Text,
+				Prefix:   prefix.Text,
+				Args:     args.Text,
+				Bundled:  g.Key == "hl2" && bundle.Checked,
+				Released: g.Key == "hl3" && released.Checked,
 			}
 			// Leave untouched games alone.
-			if strings.TrimSpace(now.Program) == "" && !configured && !now.Bundled {
+			if strings.TrimSpace(now.Program) == "" && !configured && !now.Bundled && !now.Released {
 				// A bundled episode may still have its own launch options.
 				if !shared() || now.Args == g.Args {
 					return nil
@@ -140,7 +143,9 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 			if configured && now == old {
 				return nil
 			}
-			if !shared() {
+			// Half-Life 3 can be shown before its program is chosen.
+			pending := g.Key == "hl3" && strings.TrimSpace(now.Program) == ""
+			if !shared() && !pending {
 				if err := now.check(); err != nil {
 					return fmt.Errorf("%s: %w", g.Title, err)
 				}
@@ -175,7 +180,8 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 		for i, title := range titles {
 			i := i
 			item := fyne.NewMenuItem(title, func() { show(i) })
-			item.Disabled = bundle.Checked && isEpisode(games[i].Key)
+			item.Disabled = bundle.Checked && isEpisode(games[i].Key) ||
+				!released.Checked && games[i].Key == "hl3"
 			items = append(items, item)
 		}
 		menu := widget.NewPopUpMenu(fyne.NewMenu("", items...), w.Canvas())
@@ -199,6 +205,12 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 		}
 	}
 
+	released.OnChanged = func(on bool) {
+		if !on && games[current].Key == "hl3" {
+			show(hl2)
+		}
+	}
+
 	save := widget.NewButton("Save", func() {
 		for _, s := range savers {
 			if err := s(); err != nil {
@@ -211,7 +223,7 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 	save.Importance = widget.HighImportance
 
 	w.SetContent(container.NewPadded(container.NewBorder(
-		container.NewVBox(bundle, picker), container.NewBorder(nil, nil, nil, save), nil, nil, stack)))
+		container.NewVBox(bundle, released, picker), container.NewBorder(nil, nil, nil, save), nil, nil, stack)))
 	w.Resize(fyne.NewSize(720, 500))
 	w.Show()
 	if loadErr != nil {

@@ -12,11 +12,12 @@ import (
 )
 
 type GameConfig struct {
-	Windows bool   `json:"windows"`
-	Program string `json:"program"` // .exe, .bat, .cmd or Linux executable
-	Prefix  string `json:"prefix"`  // Wine prefix; empty = <launcher folder>/prefix
-	Args    string `json:"args"`
-	Bundled bool   `json:"bundled,omitempty"` // on "hl2": the episodes share its program
+	Windows  bool   `json:"windows"`
+	Program  string `json:"program"` // .exe, .bat, .cmd or Linux executable
+	Prefix   string `json:"prefix"`  // Wine prefix; empty = <launcher folder>/prefix
+	Args     string `json:"args"`
+	Bundled  bool   `json:"bundled,omitempty"`  // on "hl2": the episodes share its program
+	Released bool   `json:"released,omitempty"` // on "hl3": show it in the menu
 }
 
 func loadConfig(path string) (map[string]GameConfig, error) {

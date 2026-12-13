@@ -27,6 +27,7 @@ var games = []struct{ Title, Key, Args, ID string }{
 	{"Half-Life 2: Episode One", "ep1", "-game episodic", "umu-380"},
 	{"Half-Life 2: Episode Two", "ep2", "-game ep2", "umu-420"},
 	{"Half-Life: Alyx", "alyx", "", "umu-546560"},
+	{"Half-Life 3", "hl3", "", "umu-default"}, // hidden until ticked in settings
 }
 
 //go:embed "half life banner.png"
@@ -81,6 +82,7 @@ var sections = map[string]string{
 	"hl1":  "HALF-LIFE",
 	"hl2":  "HALF-LIFE 2",
 	"alyx": "HALF-LIFE: ALYX",
+	"hl3":  "HALF-LIFE 3",
 }
 
 // heading is a small orange title followed by a thin line.
@@ -115,7 +117,7 @@ func main() {
 	w := a.NewWindow("Half-Life Launcher")
 	w.SetMaster()
 
-	var applyBundled func()   // set once the buttons exist
+	var applySettings func()  // set once the buttons exist
 	var configure fyne.Window // only one at a time
 	openConfigure := func() {
 		if configure != nil {
@@ -125,7 +127,7 @@ func main() {
 		configure = showConfigure(a, base)
 		configure.SetOnClosed(func() {
 			configure = nil
-			applyBundled()
+			applySettings()
 		})
 	}
 	options := widget.NewButtonWithIcon("", theme.SettingsIcon(), openConfigure)
@@ -146,10 +148,15 @@ func main() {
 
 	list := container.NewVBox()
 	var episodes []*widget.Button
+	var hl3 []fyne.CanvasObject // its heading and button
 	for _, g := range games {
 		g := g
 		if title, ok := sections[g.Key]; ok {
-			list.Add(heading(title))
+			head := heading(title)
+			list.Add(head)
+			if g.Key == "hl3" {
+				hl3 = append(hl3, head)
+			}
 		}
 		var button *widget.Button
 		button = widget.NewButton(strings.ToUpper(g.Title), func() {
@@ -196,6 +203,9 @@ func main() {
 		if isEpisode(g.Key) {
 			episodes = append(episodes, button)
 		}
+		if g.Key == "hl3" {
+			hl3 = append(hl3, button)
+		}
 	}
 
 	// The banner runs edge to edge; everything else is inset.
@@ -210,7 +220,8 @@ func main() {
 	w.SetFixedSize(true)
 
 	// A bundled install has one Half-Life 2 button, so hide the episodes.
-	applyBundled = func() {
+	// Half-Life 3 only shows once it is ticked as released.
+	applySettings = func() {
 		cfg, err := loadConfig(filepath.Join(base, "config.json"))
 		if err != nil {
 			status.SetText("Bad config.json: " + err.Error())
@@ -222,8 +233,15 @@ func main() {
 				button.Show()
 			}
 		}
+		for _, item := range hl3 {
+			if cfg["hl3"].Released {
+				item.Show()
+			} else {
+				item.Hide()
+			}
+		}
 		w.Resize(fyne.NewSize(480, 0)) // fit the window to the buttons
 	}
-	applyBundled()
+	applySettings()
 	w.ShowAndRun()
 }
