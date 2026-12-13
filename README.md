@@ -1,6 +1,6 @@
 # Half-Life Launcher
 
-## Build
+## Building from source
 Needs Go 1.22 or newer, gcc, and the OpenGL/X11 headers.
 To skip the Wayland headers, build with `go build -tags x11`.
 
