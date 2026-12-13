@@ -17,6 +17,11 @@ To skip the Wayland headers, build with `go build -tags x11`.
 
 The first build takes a few minutes.
 
+## AppImage
+Run `./build-appimage.sh` to make `halflife-launcher-x86_64.AppImage`.
+`config.json`, the default Wine prefix and `banner.png` are kept in the folder
+that holds the AppImage. `umu-launcher` is not included.
+
 ## Set up the games
 Open the gear button (bottom right), pick a game, choose Windows or Linux, select
 the program and press Save. Settings are kept in `config.json` next to the

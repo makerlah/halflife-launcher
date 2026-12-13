@@ -2,3 +2,5 @@ halflife-launcher
 prefix/
 config.json
 *.zip
+build/
+*.AppImage
