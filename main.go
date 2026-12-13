@@ -199,13 +199,11 @@ func main() {
 	}
 
 	// The banner runs edge to edge; everything else is inset.
-	rule := canvas.NewRectangle(orange)
-	rule.SetMinSize(fyne.NewSize(0, 2))
 	footer := container.NewBorder(nil, nil, nil, options, status)
 	menu := container.New(layout.NewCustomPaddedLayout(8, 8, 16, 16),
 		container.NewVBox(list, footer))
 	top := container.New(layout.NewCustomPaddedLayout(12, 0, 0, 0),
-		container.NewVBox(banner, rule))
+		banner)
 
 	w.SetPadded(false)
 	w.SetContent(container.NewVBox(top, menu))
