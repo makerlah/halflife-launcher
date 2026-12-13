@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"fyne.io/fyne/v2"
@@ -23,6 +24,8 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 	w := a.NewWindow("Configure games")
 	cfgPath := filepath.Join(base, "config.json")
 	cfg, loadErr := loadConfig(cfgPath)
+
+	onWindows := runtime.GOOS == "windows"
 
 	var titles []string
 	var pages []fyne.CanvasObject
@@ -109,18 +112,22 @@ func showConfigure(a fyne.App, base string) fyne.Window {
 		}
 		shared := func() bool { return isEpisode(g.Key) && bundle.Checked }
 		kind.OnChanged = func(string) { refresh() }
-		if old.Windows {
+		if old.Windows || onWindows {
 			kind.SetSelected(typeWindows)
 		} else {
 			kind.SetSelected(typeLinux)
 		}
 
-		form := widget.NewForm(
-			widget.NewFormItem("Type", kind),
-			widget.NewFormItem("Program", container.NewBorder(nil, nil, nil, pickProgram, program)),
-			widget.NewFormItem("Wine prefix", container.NewBorder(nil, nil, nil, pickPrefix, prefix)),
-			widget.NewFormItem("Launch options", args),
-		)
+		// Windows runs games directly: no game type or Wine prefix to choose.
+		form := widget.NewForm()
+		if !onWindows {
+			form.Append("Type", kind)
+		}
+		form.Append("Program", container.NewBorder(nil, nil, nil, pickProgram, program))
+		if !onWindows {
+			form.Append("Wine prefix", container.NewBorder(nil, nil, nil, pickPrefix, prefix))
+		}
+		form.Append("Launch options", args)
 		titles = append(titles, g.Title)
 		pages = append(pages, form)
 

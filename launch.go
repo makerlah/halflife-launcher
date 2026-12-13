@@ -7,8 +7,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
-	"syscall"
 )
 
 // splitArgs splits launch options on spaces, keeping "quoted parts" together.
@@ -58,7 +58,13 @@ func (c GameConfig) command(base, gameID string) (*exec.Cmd, error) {
 	}
 
 	var cmd *exec.Cmd
-	if c.Windows {
+	if runtime.GOOS == "windows" {
+		if isBatch(c.Program) {
+			cmd = batchCommand(c.Program, args)
+		} else {
+			cmd = exec.Command(c.Program, args...)
+		}
+	} else if c.Windows {
 		umu, err := exec.LookPath("umu-run")
 		if err != nil {
 			return nil, errors.New("umu-run not found, install umu-launcher")
@@ -119,8 +125,8 @@ func lastLine(path string) string {
 	return lines[len(lines)-1]
 }
 
-// start runs cmd in its own session, so the game survives the launcher
-// closing. Output goes to logPath.
+// start runs cmd apart from the launcher, so the game survives it closing.
+// Output goes to logPath.
 func start(cmd *exec.Cmd, logPath string) error {
 	if err := os.MkdirAll(filepath.Dir(logPath), 0o755); err != nil {
 		return err
@@ -132,6 +138,6 @@ func start(cmd *exec.Cmd, logPath string) error {
 	defer log.Close() // the child keeps its own handle
 
 	cmd.Stdout, cmd.Stderr = log, log
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	detach(cmd)
 	return cmd.Start()
 }

@@ -17,6 +17,18 @@ To skip the Wayland headers, build with `go build -tags x11`.
 
 The first build takes a few minutes.
 
+## Windows
+The launcher also runs natively on Windows. Games start directly, so
+`umu-launcher` and Wine prefixes are not needed.
+
+To build the `.exe` from Linux (Debian, Ubuntu or Mint):
+
+    sudo apt install gcc-mingw-w64-x86-64
+    CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -ldflags -H=windowsgui -o halflife-launcher.exe
+
+On Windows itself, install Go and a MinGW-w64 gcc (for example through MSYS2),
+then run `go build -ldflags -H=windowsgui`.
+
 ## Set up the games
 Open the gear button (bottom right), pick a game, choose Windows or Linux, select
 the program and press Save. Settings are kept in `config.json` next to the
@@ -27,10 +39,11 @@ launcher. No scripts are needed or written.
   them from Half-Life 2's menu.
 - Windows games can be an `.exe` or a `.bat`/`.cmd` file. With a batch file,
   check that the launch options field holds only what the batch file expects.
-- Windows games need `umu-launcher` installed.
+- On Linux, Windows games need `umu-launcher` installed.
 - A blank Wine prefix means a `prefix` folder next to the launcher, shared by
   all games that leave it blank.
-- Logs are in `~/.cache/halflife-launcher/`.
+- Logs are in `~/.cache/halflife-launcher/` (on Windows,
+  `%LocalAppData%\halflife-launcher\`).
 - Tick "Half-Life 3 has been released" to add it to the menu.
 
 ## Banner

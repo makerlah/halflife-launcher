@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -63,13 +64,19 @@ func (c *GameConfig) check() error {
 		return fmt.Errorf("not a file: %s", c.Program)
 	}
 	isWindowsFile := isBatch(c.Program) || strings.EqualFold(filepath.Ext(c.Program), ".exe")
+	if runtime.GOOS == "windows" {
+		if !isWindowsFile {
+			return errors.New("choose an .exe or .bat file")
+		}
+		return nil
+	}
 	if c.Windows && !isWindowsFile {
 		return errors.New("a Windows game needs an .exe or .bat file")
 	}
 	if !c.Windows && isWindowsFile {
 		return errors.New("that is a Windows file, so choose Windows")
 	}
-	if c.Prefix != "" && !filepath.IsAbs(c.Prefix) {
+	if runtime.GOOS != "windows" && c.Prefix != "" && !filepath.IsAbs(c.Prefix) {
 		return errors.New("the Wine prefix must be a full path")
 	}
 	return nil
