@@ -96,43 +96,10 @@ func heading(title string) fyne.CanvasObject {
 		container.NewVBox(layout.NewSpacer(), line, layout.NewSpacer()))
 }
 
-// appImage is the path of the .AppImage file being run, or "" otherwise.
-// APPDIR is checked too, in case APPIMAGE was inherited from another app.
-func appImage() string {
-	exe, err := os.Executable()
-	image, appDir := os.Getenv("APPIMAGE"), os.Getenv("APPDIR")
-	if err != nil || image == "" || appDir == "" || !strings.HasPrefix(exe, appDir) {
-		return ""
-	}
-	return image
-}
-
-// baseDir is the folder the launcher is in. The default Wine prefix goes here.
-func baseDir() string {
-	if image := appImage(); image != "" {
-		return filepath.Dir(image)
-	}
-	exe, err := os.Executable()
-	if err != nil {
-		return "."
-	}
-	return filepath.Dir(exe)
-}
-
-// dataDir holds config.json and banner.png. The AppImage keeps them in the
-// user's config folder (~/.config), so only the prefix sits beside it.
-func dataDir() string {
-	if appImage() != "" {
-		if dir, err := os.UserConfigDir(); err == nil {
-			return filepath.Join(dir, "halflife-launcher")
-		}
-	}
-	return baseDir()
-}
-
 func main() {
 	base := baseDir()
 	data := dataDir()
+	importOld(data)
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		cache = os.TempDir()

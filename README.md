@@ -20,8 +20,8 @@ The first build takes a few minutes.
 ## AppImage
 Run `./build-appimage.sh` to make `halflife-launcher-x86_64.AppImage`.
 The AppImage keeps `config.json` and your optional `banner.png` in
-`~/.config/halflife-launcher/`. The default Wine prefix is created in the folder
-that holds the AppImage. `umu-launcher` is not included.
+`~/.config/halflife-launcher/`, and the default Wine prefix in
+`~/.local/share/halflife-launcher/`. `umu-launcher` is not included.
 
 ## Set up the games
 Open the gear button (bottom right), pick a game, choose Windows or Linux, select
