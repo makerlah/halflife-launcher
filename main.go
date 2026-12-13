@@ -201,6 +201,12 @@ func main() {
 		}
 	}
 
+	// Shown only when a newer release exists.
+	update := widget.NewButton("", nil)
+	update.Importance = widget.HighImportance
+	update.Hide()
+	list.Add(update)
+
 	// The banner runs edge to edge; everything else is inset.
 	footer := container.NewBorder(nil, nil, nil, options, status)
 	menu := container.New(layout.NewCustomPaddedLayout(8, 8, 16, 16),
@@ -236,5 +242,35 @@ func main() {
 		w.Resize(fyne.NewSize(480, 0)) // fit the window to the buttons
 	}
 	applySettings()
+
+	if image := appImage(); image != "" && version != "dev" {
+		go func() {
+			tag, link, digest, err := latestRelease(releaseURL)
+			if err != nil || !newer(tag, version) {
+				return // offline or up to date: say nothing
+			}
+			fyne.Do(func() {
+				update.SetText("UPDATE TO " + strings.ToUpper(tag))
+				update.OnTapped = func() {
+					update.Disable()
+					status.SetText("Downloading " + tag + "...")
+					go func() {
+						err := replaceWith(image, link, digest)
+						fyne.Do(func() {
+							if err != nil {
+								update.Enable()
+								status.SetText(err.Error())
+								return
+							}
+							update.SetText("RESTART TO FINISH")
+							status.SetText("Updated to " + tag)
+						})
+					}()
+				}
+				update.Show()
+				w.Resize(fyne.NewSize(480, 0))
+			})
+		}()
+	}
 	w.ShowAndRun()
 }
