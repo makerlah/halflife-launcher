@@ -141,7 +141,7 @@ func main() {
 
 	list := container.NewVBox()
 	addOns := map[*widget.Button]string{} // button: game it can be bundled with
-	var hl3 []fyne.CanvasObject // its heading and button
+	var hl3 []fyne.CanvasObject           // its heading and button
 	for _, g := range games {
 		g := g
 		if title, ok := sections[g.Key]; ok {
