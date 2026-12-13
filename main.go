@@ -96,11 +96,17 @@ func heading(title string) fyne.CanvasObject {
 		container.NewVBox(layout.NewSpacer(), line, layout.NewSpacer()))
 }
 
-// baseDir is the folder the launcher is in.
+// baseDir is the folder the launcher is in. An AppImage runs from a read-only
+// mount, so there it is the folder holding the .AppImage file.
 func baseDir() string {
 	exe, err := os.Executable()
 	if err != nil {
 		return "."
+	}
+	// APPDIR is checked too, in case APPIMAGE was inherited from another app.
+	image, appDir := os.Getenv("APPIMAGE"), os.Getenv("APPDIR")
+	if image != "" && appDir != "" && strings.HasPrefix(exe, appDir) {
+		return filepath.Dir(image)
 	}
 	return filepath.Dir(exe)
 }
