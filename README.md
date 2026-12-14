@@ -26,10 +26,12 @@ if it does not start. Windows games also need
 [umu-launcher](#installing-umu-launcher).
 
 ## Updates
-From v1.1.0 the AppImage checks GitHub when it starts. If there is a newer
-release, an Update button appears. Click it, then restart the launcher.
+To update, download the newest AppImage from the
+[latest release](https://github.com/makerlah/halflife-launcher/releases/latest)
+and replace the old one. Your settings are kept. The version is shown in the
+bottom left of the settings window.
 
-To publish a release, build it with its tag so it knows its own version:
+To publish a release, build it with its tag so it shows the right version:
 
     ./build-appimage.sh v1.1.0
     gh release create v1.1.0 halflife-launcher-x86_64.AppImage --target main --title v1.1.0 --generate-notes
