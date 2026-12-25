@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Half-Life Launcher
+Exec=halflife-launcher
+Icon=halflife-launcher
+Categories=Game;
+Terminal=false
