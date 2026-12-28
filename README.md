@@ -1,18 +1,18 @@
 # Half-Life Launcher
 
-A small launcher for the Half-Life games on Linux: one button per game.
+A small native Linux launcher for the Half-Life games: one button per game.
 
 - Half-Life, Opposing Force and Blue Shift
-- Black Mesa (tick "I have Black Mesa installed" in settings to add it to the menu)
+- Black Mesa
 - Half-Life 2, Episode One and Episode Two
 - Half-Life: Alyx
-- Half-Life 3 (tick once it has been released to add it to the menu)
+- Half-Life 3
 
 The launcher does not include any games.
 
-![Main launcher screen](Main%20Launcher%20Screen.png)
+![Main launcher screen](Main-Launcher-Screen.png)
 
-![Settings screen](Settings%20Screen.png)
+![Settings screen](Settings-Screen.png)
 
 ## Download
 Get `halflife-launcher-x86_64.AppImage` from the
@@ -22,101 +22,54 @@ then:
     chmod +x halflife-launcher-x86_64.AppImage
     ./halflife-launcher-x86_64.AppImage
 
-It is built on Debian 13, so it may not run on older distros. Build from source
-if it does not start. The AppImage already bundles `umu-run` for Windows games
-(requires `python3`); building from source needs
-[umu-launcher](#installing-umu-launcher) installed separately.
+Built on Debian 13 (build from source if it does not start on older distros).
+The AppImage bundles `umu-run` for Windows games (requires `python3`); if
+`umu-run` is already installed via your distro, the system copy is used first.
+The first Windows game launch downloads Proton, which requires internet and
+takes a moment.
+
+## Set up & usage
+Click the gear icon (bottom right), pick a game, choose Windows or Linux, select
+its program and click **Save**. Unconfigured games show `"Not set up: click the gear"`.
+
+- **Bundled installs:** tick the HL1 (`Half-Life` + `Opposing Force` + `Blue Shift`)
+  or HL2 (`Half-Life 2` + Episodes) bundled boxes to hide add-on buttons when
+  they share one install.
+- **Optional games:** tick **"I have Black Mesa installed"** or
+  **"Half-Life 3 has been released"** to show them in the menu. Checkboxes can
+  be saved before setting paths.
+- **Windows games:** supports `.exe`, `.bat`, and `.cmd` files. Leave Wine
+  prefix blank to use the shared default prefix.
+- **Stopping games:** click the stop button (`■`) next to any running game to
+  kill it individually, or the stop button next to the gear icon to kill all
+  running games.
 
 ## Updates
-The Rust launcher checks GitHub Releases automatically on start and shows a
-**Check for updates** control next to the version number in the bottom left of
-the settings window:
+The launcher checks GitHub Releases automatically on start. In the bottom left
+of Settings:
 
-- **AppImage builds:** click **Update** to download the latest AppImage in place,
-  then click **Restart**. Your settings are kept.
-- **Source builds:** click **Get** to open the latest release page in your
-  browser, or pull and rebuild from source.
+- **AppImage:** click **Update** to replace the AppImage in place, then
+  **Restart**.
+- **Source build:** click **Get** to open the latest release page.
 
-You can also replace the AppImage manually at any time; your settings are kept.
-
-To publish a release, build it with its tag so it shows the right version:
-
-    ./build-appimage.sh v1.2.0
-    gh release create v1.2.0 halflife-launcher-x86_64.AppImage --target main --title v1.2.0 --generate-notes
-
-## Installing umu-launcher
-The AppImage already bundles `umu-run` (needs `python3`), so you do **not**
-need to install `umu-launcher` manually unless you are building from source or
-prefer your distro's system package (if `umu-run` is found in `PATH`, the
-launcher uses the system copy first). Check whether you already have it with
-`umu-run --help`.
-
-**Arch Linux** (enable the `multilib` repository first):
-
-    sudo pacman -S umu-launcher
-
-**Nobara:**
-
-    sudo dnf install umu-launcher
-
-**NixOS:** add `pkgs.umu-launcher` to your configuration.
-
-**Debian, Ubuntu, Mint, Fedora, openSUSE and others:** install the official
-single-file version. It needs `python3`.
-
-    wget https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar
-    tar -xf umu-launcher-1.4.4-zipapp.tar
-    sudo install -Dm755 umu/umu-run /usr/local/bin/umu-run
-
-This version does not update itself. Check the
-[umu-launcher releases](https://github.com/Open-Wine-Components/umu-launcher/releases)
-for newer ones. The first game start downloads Proton, so it needs internet and
-takes a while.
-
-## Set up the games
-Open the gear button (bottom right), pick a game, choose Windows or Linux, select
-the program and press Save. No scripts are needed or written. A game that has no
-settings yet shows "Not set up: click the gear" when clicked.
-
-- If Half-Life, Opposing Force and Blue Shift are one install, tick their
-  bundled box. Their buttons are then hidden. Start them from Half-Life.
-- Tick the bundled box if Half-Life 2 and both episodes are one install. The
-  episode buttons are then hidden. Start them from Half-Life 2's menu.
-- Tick "I have Black Mesa installed" and save to add Black Mesa to the menu.
-- Tick "Half-Life 3 has been released" and save to add it to the menu.
-- Checkboxes can be toggled and saved even before picking executable paths.
-- Windows games can be an `.exe` or a `.bat`/`.cmd` file and need
-  `umu-launcher`. With a batch file, check that the launch options field holds
-  only what the batch file expects.
-- A blank Wine prefix means one shared default prefix (see below).
-
-### Running & stopping games
-- While a game is starting, `"Launching <game>..."` is shown and clears once the
-  game window opens.
-- Each running game shows a small stop button (`■`) next to its entry so you can
-  kill that game individually.
-- The stop button (`■`) next to the settings gear kills all running games at
-  once.
+Your `config.json` and custom `banner.png` are preserved across updates.
 
 ## Where files are kept
 
 | | AppImage | Built from source |
 |---|---|---|
-| `config.json`, your `banner.png` | `~/.config/halflife-launcher/` | next to the program |
+| `config.json`, custom `banner.png` | `~/.config/halflife-launcher/` | next to the program |
 | Default Wine prefix | `~/.local/share/halflife-launcher/prefix/` | `prefix/` next to the program |
+| Bundled `umu-run` cache | `~/.local/share/halflife-launcher/umu-run` | uses system `umu-run` |
 | Logs | `~/.cache/halflife-launcher/` | `~/.cache/halflife-launcher/` |
 
-On start, the AppImage copies a `config.json` or `banner.png` found next to it
-into its config folder, unless one is already there. The Rust and Go versions
-share the same `config.json` format.
-
-## Banner
-The banner is built into the program. To use your own, add a `banner.png`
-(about 2280x318) in the folder shown above.
+To use a custom banner, place a `banner.png` (about 2280x318) in the config
+folder above. On first run, the AppImage imports any `config.json` or
+`banner.png` placed next to it without overwriting existing files.
 
 ## Building from source
-Built natively in Rust with `eframe`/`egui` and `rfd` (no WebView). Needs
-Rust/Cargo, gcc, and the OpenGL/X11/GTK3 development headers:
+Written in Rust with `eframe`/`egui` and `rfd` (no WebView). Needs Rust/Cargo,
+gcc, and OpenGL/X11/GTK3 development headers:
 
     # Debian / Ubuntu / Mint
     sudo apt install gcc pkg-config libgl1-mesa-dev libx11-dev libxkbcommon-dev libgtk-3-dev
@@ -127,19 +80,23 @@ Rust/Cargo, gcc, and the OpenGL/X11/GTK3 development headers:
 
     cargo run --release
 
-To make the AppImage, run `./build-appimage.sh`. It also needs `wget`, and
-downloads `appimagetool` the first time.
+For Windows games when running from source, install
+[umu-launcher](https://github.com/Open-Wine-Components/umu-launcher/releases).
+
+To build an AppImage (needs `wget` and `tar`; downloads `appimagetool` and the
+`umu-launcher` zipapp automatically):
+
+    ./build-appimage.sh v2.0.0
 
 The legacy Go version is preserved on the
 [`Legacy-Go`](https://github.com/makerlah/halflife-launcher/tree/Legacy-Go)
-branch.
+branch and shares the same `config.json` format.
 
 ## Notes
-- Alyx needs a VR headset. VR through umu outside Steam can be fiddly; you can
-  use the no-VR mod instead.
-- The default launch options assume the usual game folder layout.
-- `wmctrl` (optional) is used on X11/XWayland to clear the `"Launching ..."`
-  status as soon as a game's window appears.
+- Half-Life: Alyx requires a VR headset (or the no-VR mod).
+- Default launch options assume the standard game folder layout.
+- `wmctrl` (optional) is used on X11/XWayland to clear `"Launching ..."` as
+  soon as a game window opens.
 
 ## License
 Copyright (C) 2026 makerlah
