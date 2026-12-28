@@ -40,7 +40,6 @@ You can also replace the AppImage manually at any time; your settings are kept.
 
 To publish a release, build it with its tag so it shows the right version:
 
-    cd rust
     ./build-appimage.sh v1.2.0
     gh release create v1.2.0 halflife-launcher-x86_64.AppImage --target main --title v1.2.0 --generate-notes
 
@@ -112,10 +111,8 @@ The banner is built into the program. To use your own, add a `banner.png`
 (about 2280x318) in the folder shown above.
 
 ## Building from source
-
-### Rust version (`rust/`, recommended)
-Built natively with `eframe`/`egui` and `rfd` (no WebView). Needs Rust/Cargo,
-gcc, and the OpenGL/X11/GTK3 development headers:
+Built natively in Rust with `eframe`/`egui` and `rfd` (no WebView). Needs
+Rust/Cargo, gcc, and the OpenGL/X11/GTK3 development headers:
 
     # Debian / Ubuntu / Mint
     sudo apt install gcc pkg-config libgl1-mesa-dev libx11-dev libxkbcommon-dev libgtk-3-dev
@@ -124,26 +121,14 @@ gcc, and the OpenGL/X11/GTK3 development headers:
     # Arch
     sudo pacman -S gcc pkgconf libgl libx11 libxkbcommon gtk3
 
-    cd rust
     cargo run --release
 
-To make the AppImage, run `cd rust && ./build-appimage.sh`. It also needs
-`wget`, and downloads `appimagetool` the first time.
+To make the AppImage, run `./build-appimage.sh`. It also needs `wget`, and
+downloads `appimagetool` the first time.
 
-### Legacy Go version (`GO Version/`)
-Needs Go (the version in `GO Version/go.mod` or newer), gcc, and the OpenGL/X11
-headers:
-
-    # Debian / Ubuntu / Mint
-    sudo apt install golang gcc libgl1-mesa-dev xorg-dev libxkbcommon-dev libwayland-dev wayland-protocols
-    # Fedora
-    sudo dnf install golang gcc libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel libXi-devel mesa-libGL-devel libXxf86vm-devel libxkbcommon-devel wayland-devel wayland-protocols-devel
-    # Arch
-    sudo pacman -S go gcc libgl libx11 libxcursor libxrandr libxinerama libxi libxxf86vm libxkbcommon wayland wayland-protocols
-
-    cd "GO Version"
-    go build -tags x11
-    ./halflife-launcher
+The legacy Go version is preserved on the
+[`Legacy-Go`](https://github.com/makerlah/halflife-launcher/tree/Legacy-Go)
+branch.
 
 ## Notes
 - Alyx needs a VR headset. VR through umu outside Steam can be fiddly; you can
@@ -155,5 +140,5 @@ headers:
 ## License
 Copyright (C) 2026 makerlah
 
-Licensed under the GNU Affero General Public License, version 3 or (at your option) any later version. See [LICENSE](GO%20Version/LICENSE).
+Licensed under the GNU Affero General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE).
 The license covers the launcher code. Half-Life names, logos and artwork belong to Valve.
