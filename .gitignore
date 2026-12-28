@@ -3,4 +3,5 @@ prefix/
 config.json
 *.zip
 build/
+target/
 *.AppImage
