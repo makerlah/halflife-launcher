@@ -23,8 +23,9 @@ then:
     ./halflife-launcher-x86_64.AppImage
 
 It is built on Debian 13, so it may not run on older distros. Build from source
-if it does not start. Windows games also need
-[umu-launcher](#installing-umu-launcher).
+if it does not start. The AppImage already bundles `umu-run` for Windows games
+(requires `python3`); building from source needs
+[umu-launcher](#installing-umu-launcher) installed separately.
 
 ## Updates
 The Rust launcher checks GitHub Releases automatically on start and shows a
@@ -44,8 +45,11 @@ To publish a release, build it with its tag so it shows the right version:
     gh release create v1.2.0 halflife-launcher-x86_64.AppImage --target main --title v1.2.0 --generate-notes
 
 ## Installing umu-launcher
-Only needed for Windows versions of the games. It is not included in the
-launcher. Check whether you already have it with `umu-run --help`.
+The AppImage already bundles `umu-run` (needs `python3`), so you do **not**
+need to install `umu-launcher` manually unless you are building from source or
+prefer your distro's system package (if `umu-run` is found in `PATH`, the
+launcher uses the system copy first). Check whether you already have it with
+`umu-run --help`.
 
 **Arch Linux** (enable the `multilib` repository first):
 

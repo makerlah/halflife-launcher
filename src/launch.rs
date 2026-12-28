@@ -1,12 +1,14 @@
 //! Starting games directly from their saved settings.
 
 use crate::config::{is_batch, GameConfig};
+use crate::paths;
+use std::env;
 use std::ffi::OsString;
 use std::fs::{self, File};
 use std::io::Read;
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::OnceLock;
 use std::thread;
@@ -75,6 +77,52 @@ fn runs_directly(path: &Path) -> bool {
     slice == b"\x7fELF" || slice.starts_with(b"#!")
 }
 
+/// Locates `umu-run`: prefers a system-installed `umu-run` in `PATH`, then falls
+/// back to the bundled copy inside the AppImage or next to the launcher binary.
+/// When running from an AppImage, the bundled zipapp is copied into `base` so
+/// launched games survive the launcher closing and unmounting the AppImage.
+fn find_umu_run(base: &Path) -> Result<PathBuf, String> {
+    if let Ok(system) = which::which("umu-run") {
+        return Ok(system);
+    }
+
+    let mut candidates = Vec::new();
+    if let Some(app_dir) = env::var_os("APPDIR") {
+        if !app_dir.is_empty() {
+            candidates.push(PathBuf::from(app_dir).join("usr/bin/umu-run"));
+        }
+    }
+    if let Ok(exe) = env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("umu-run"));
+        }
+    }
+
+    for bundled in candidates {
+        if !bundled.is_file() {
+            continue;
+        }
+        if paths::app_image().is_some() {
+            let cached = base.join("umu-run");
+            let bundled_bytes = fs::read(&bundled).map_err(|e| e.to_string())?;
+            let needs_copy = fs::read(&cached).map(|b| b != bundled_bytes).unwrap_or(true);
+            if needs_copy {
+                fs::create_dir_all(base).map_err(|e| e.to_string())?;
+                let part = base.join("umu-run.part");
+                fs::write(&part, &bundled_bytes).map_err(|e| e.to_string())?;
+                let mut perms = fs::metadata(&part).map_err(|e| e.to_string())?.permissions();
+                perms.set_mode(0o755);
+                fs::set_permissions(&part, perms).map_err(|e| e.to_string())?;
+                fs::rename(&part, &cached).map_err(|e| e.to_string())?;
+            }
+            return Ok(cached);
+        }
+        return Ok(bundled);
+    }
+
+    Err("umu-run not found, install umu-launcher".to_string())
+}
+
 /// Builds the process command for a game. `base` is the launcher's base folder.
 pub fn build_command(
     mut cfg: GameConfig,
@@ -86,8 +134,7 @@ pub fn build_command(
     let prog_path = Path::new(&cfg.program);
 
     let mut cmd = if cfg.windows {
-        let umu = which::which("umu-run")
-            .map_err(|_| "umu-run not found, install umu-launcher".to_string())?;
+        let umu = find_umu_run(base)?;
         let prefix = if cfg.prefix.is_empty() {
             base.join("prefix")
         } else {
